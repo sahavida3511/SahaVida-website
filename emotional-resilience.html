@@ -243,7 +243,7 @@
 <script>
 (function () {
   // Paste your Google Apps Script web app URL here (see setup steps).
-  var SHEET_URL = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';
+  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbwXyZMN-Ac9oyEE6IHp76eHEJ6BpxK5zGnx-JehWX1QCaP4ikCwSSxeBpfFW250P6nJDg/exec';
 
   var form = document.getElementById('apply-form');
   var errorEl = document.getElementById('form-error');
@@ -287,8 +287,9 @@
     }
 
     if (SHEET_URL.indexOf('https://script.google.com/') !== 0) {
-      console.log('Saha Vida application (no sheet connected yet):', payload);
-      return done();
+      btn.disabled = false;
+      btn.textContent = 'Submit application';
+      return showError('Application service unavailable. Please email life@sahavida.com.');
     }
 
     // text/plain with no-cors avoids a browser preflight check, as in the quiz.
@@ -297,7 +298,11 @@
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
-    }).then(done).catch(function () {
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'Submit application';
+      showError('Your application request was sent, but receipt could not be verified. Please contact life@sahavida.com if you need confirmation.');
+    }).catch(function () {
       btn.disabled = false;
       btn.textContent = 'Submit application';
       showError('Something went wrong sending your application. Please try again, or email us at life@sahavida.com.');
