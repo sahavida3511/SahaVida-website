@@ -292,20 +292,24 @@
       return showError('Application service unavailable. Please email life@sahavida.com.');
     }
 
-    // text/plain with no-cors avoids a browser preflight check, as in the quiz.
+    // A simple cross-origin POST; only confirm after reading a positive response.
     fetch(SHEET_URL, {
       method: 'POST',
-      mode: 'no-cors',
+      mode: 'cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
-    }).then(function () {
+    }).then(function (response) {
+      if (!response.ok) throw new Error('Response unavailable');
+      return response.json();
+    }).then(function (result) {
+      if (result.ok === true) { done(); return; }
       btn.disabled = false;
       btn.textContent = 'Submit application';
-      showError('Your application request was sent, but receipt could not be verified. Please contact life@sahavida.com if you need confirmation.');
+      showError('We could not confirm your application. Please contact life@sahavida.com before submitting again.');
     }).catch(function () {
       btn.disabled = false;
       btn.textContent = 'Submit application';
-      showError('Something went wrong sending your application. Please try again, or email us at life@sahavida.com.');
+      showError('We could not verify receipt. Your application may already have been saved. Please contact life@sahavida.com before submitting again.');
     });
   });
 })();
